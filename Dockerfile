@@ -30,7 +30,7 @@ RUN curl -sSL https://install.python-poetry.org | python3 -
 COPY pyproject.toml poetry.lock ./
 
 # Install dependencies (without dev dependencies for production)
-RUN poetry install --no-dev --no-root
+RUN poetry install --only main --no-root
 
 # Copy application code
 COPY . .
