@@ -53,9 +53,9 @@ async def get_statistics():
         https_enforced_count = sum(1 for e in entries if e.get('latest_report', {}).get('https_enforced', False))
         hsts_enabled_count = sum(1 for e in entries if e.get('latest_report', {}).get('hsts_enabled', False))
 
-        # Shame wall statistics (extract from latest_report)
-        shame_worthy_count = sum(1 for e in entries if e.get('latest_report', {}).get('shame_worthy', False))
-        ssl_shame_count = sum(1 for e in entries if e.get('latest_report', {}).get('ssl_shame_worthy', False))
+        # Needs improvement statistics (extract from latest_report)
+        needs_improvement_count = sum(1 for e in entries if e.get('latest_report', {}).get('needs_improvement', False))
+        ssl_needs_improvement_count = sum(1 for e in entries if e.get('latest_report', {}).get('ssl_needs_improvement', False))
 
         # Carbon footprint statistics (extract from latest_report)
         carbon_ratings = [e.get('latest_report', {}).get('carbon_rating') for e in entries if e.get('latest_report', {}).get('carbon_rating')]
@@ -99,10 +99,10 @@ async def get_statistics():
                 "ssl_compliance_percent": round((ssl_valid_count / websites_scanned * 100), 2) if websites_scanned > 0 else 0,
                 "https_enforcement_percent": round((https_enforced_count / websites_scanned * 100), 2) if websites_scanned > 0 else 0
             },
-            "shame_wall": {
-                "total_shame_worthy": shame_worthy_count,
-                "ssl_shame_worthy": ssl_shame_count,
-                "shame_percentage": round((shame_worthy_count / websites_scanned * 100), 2) if websites_scanned > 0 else 0
+            "needs_improvement": {
+                "total_needs_improvement": needs_improvement_count,
+                "ssl_needs_improvement": ssl_needs_improvement_count,
+                "improvement_percentage": round((needs_improvement_count / websites_scanned * 100), 2) if websites_scanned > 0 else 0
             },
             "carbon_footprint": {
                 "average_co2_grams": round(avg_carbon_co2, 2),
@@ -125,7 +125,7 @@ async def get_statistics():
                     "url": p.get('url'),
                     "overall_score": round(p.get('overall_score', 0), 2),
                     "performance_score": p.get('performance_score'),
-                    "shame_worthy": p.get('latest_report', {}).get('shame_worthy', False)
+                    "needs_improvement": p.get('latest_report', {}).get('needs_improvement', False)
                 }
                 for p in bottom_performers
             ],
@@ -157,13 +157,13 @@ async def get_summary():
             }
 
         avg_score = sum(e.get('overall_score', 0) for e in entries) / websites_scanned if websites_scanned > 0 else 0
-        shame_count = sum(1 for e in entries if e.get('shame_worthy', False))
+        needs_improvement_count = sum(1 for e in entries if e.get('needs_improvement', False))
 
         return {
             "total_websites": total_websites,
             "websites_scanned": websites_scanned,
             "average_overall_score": round(avg_score, 2),
-            "shame_worthy_count": shame_count,
+            "needs_improvement_count": needs_improvement_count,
             "last_updated": datetime.utcnow().isoformat()
         }
 

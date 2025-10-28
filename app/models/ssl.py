@@ -33,8 +33,8 @@ class SSLConfiguration(BaseModel):
     compression_enabled: bool = False
     renegotiation_secure: bool = True
 
-class ShameAssessment(BaseModel):
-    worthy: bool
+class ImprovementAssessment(BaseModel):
+    needs_improvement: bool
     severity: str  # none, low, medium, high, critical
     reasons: List[str] = []
 
@@ -48,12 +48,12 @@ class SSLSecurityReport(BaseModel):
     ssl_configuration: SSLConfiguration
     security_score: int  # 0-100
     recommendations: List[str] = []
-    shame_worthy: ShameAssessment
+    needs_improvement: ImprovementAssessment
 
 class SSLBulkScanResult(BaseModel):
     """For scanning multiple government sites at once"""
     total_scanned: int
-    shame_worthy_sites: List[Dict[str, Any]] = []
+    needs_improvement_sites: List[Dict[str, Any]] = []
     expired_certificates: List[Dict[str, Any]] = []
     no_https_sites: List[Dict[str, Any]] = []
     overall_statistics: Dict[str, Any] = {}

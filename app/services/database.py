@@ -65,7 +65,7 @@ class DatabaseService:
         """
         # Calculate overall score
         overall_score = self._calculate_overall_score(pagespeed_data, ssl_data, carbon_data)
-        shame_worthy = self._determine_shame_worthiness(pagespeed_data, ssl_data, carbon_data)
+        needs_improvement = self._determine_needs_improvement(pagespeed_data, ssl_data, carbon_data)
         
         report_data = {
             'website_id': website_id,
@@ -108,8 +108,8 @@ class DatabaseService:
             'https_enforced': ssl_data.get('https_redirect', {}).get('enforced'),
             'hsts_enabled': ssl_data.get('https_redirect', {}).get('hsts_enabled'),
             'ssl_security_score': ssl_data.get('security_score'),
-            'ssl_shame_worthy': ssl_data.get('shame_worthy', {}).get('worthy'),
-            'ssl_shame_severity': ssl_data.get('shame_worthy', {}).get('severity'),
+            'ssl_needs_improvement': ssl_data.get('needs_improvement', {}).get('needs_improvement'),
+            'ssl_improvement_severity': ssl_data.get('needs_improvement', {}).get('severity'),
             
             # Carbon footprint
             'carbon_co2_grams': carbon_data.get('co2_grams'),
@@ -123,7 +123,7 @@ class DatabaseService:
             
             # Overall metrics
             'overall_score': overall_score,
-            'shame_worthy': shame_worthy,
+            'needs_improvement': needs_improvement,
             
             # Raw data for debugging
             'raw_pagespeed_data': pagespeed_data,
@@ -218,26 +218,26 @@ class DatabaseService:
             logger.error(f"Failed to fetch leaderboard: {e}")
             return []
     
-    async def get_shame_wall(self, severity: Optional[str] = None) -> List[Dict[str, Any]]:
-        """Get websites that are shame-worthy"""
+    async def get_needs_improvement(self, severity: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Get websites that need improvement"""
         try:
-            # Get leaderboard and filter for shame-worthy sites
+            # Get leaderboard and filter for sites needing improvement
             leaderboard = await self.get_leaderboard(sort_by='overall_score', limit=100)
-            
-            shame_wall = []
+
+            needs_improvement_sites = []
             for entry in leaderboard:
                 report = entry.get('latest_report', {})
-                if report.get('shame_worthy'):
-                    if not severity or report.get('ssl_shame_severity') == severity:
-                        shame_wall.append({
+                if report.get('needs_improvement'):
+                    if not severity or report.get('ssl_improvement_severity') == severity:
+                        needs_improvement_sites.append({
                             **entry,
-                            'shame_reasons': self._get_shame_reasons(report)
+                            'improvement_reasons': self._get_improvement_reasons(report)
                         })
-            
-            return shame_wall
-            
+
+            return needs_improvement_sites
+
         except Exception as e:
-            logger.error(f"Failed to fetch shame wall: {e}")
+            logger.error(f"Failed to fetch sites needing improvement: {e}")
             return []
     
     async def get_website_statistics(self) -> Dict[str, Any]:
@@ -250,7 +250,7 @@ class DatabaseService:
             # Get reports statistics
             latest_reports = await self.get_latest_reports(limit=1000)  # Get more for stats
             
-            shame_worthy_count = len([r for r in latest_reports if r.get('shame_worthy')])
+            needs_improvement_count = len([r for r in latest_reports if r.get('needs_improvement')])
             ssl_issues_count = len([r for r in latest_reports if not r.get('ssl_valid')])
             
             # Calculate average scores
@@ -265,7 +265,7 @@ class DatabaseService:
                 'active_websites': len(active_websites),
                 'total_reports': len(latest_reports),
                 'average_overall_score': round(avg_score, 2),
-                'shame_worthy_count': shame_worthy_count,
+                'needs_improvement_count': needs_improvement_count,
                 'ssl_issues_count': ssl_issues_count,
                 'latest_scan_date': latest_scan
             }
@@ -276,15 +276,15 @@ class DatabaseService:
                 'total_websites': 0,
                 'total_reports': 0,
                 'average_overall_score': 0,
-                'shame_worthy_count': 0,
+                'needs_improvement_count': 0,
                 'ssl_issues_count': 0,
                 'latest_scan_date': None
             }
     
-    def _get_shame_reasons(self, report: Dict[str, Any]) -> List[str]:
-        """Extract shame reasons from a report"""
+    def _get_improvement_reasons(self, report: Dict[str, Any]) -> List[str]:
+        """Extract improvement reasons from a report"""
         reasons = []
-        
+
         if report.get('ssl_expired'):
             reasons.append("Expired SSL certificate")
         elif not report.get('ssl_valid'):
@@ -349,30 +349,30 @@ class DatabaseService:
         
         return 0
     
-    def _determine_shame_worthiness(
+    def _determine_needs_improvement(
         self,
         pagespeed_data: Dict[str, Any],
         ssl_data: Dict[str, Any],
         carbon_data: Dict[str, Any]
     ) -> bool:
-        """Determine if a website is shame-worthy based on all metrics"""
-        # SSL issues are immediate shame
-        if ssl_data.get('shame_worthy', {}).get('worthy', False):
+        """Determine if a website needs improvement based on all metrics"""
+        # SSL issues require immediate attention
+        if ssl_data.get('needs_improvement', {}).get('needs_improvement', False):
             return True
-        
+
         # Very poor performance
         performance = pagespeed_data.get('scores', {}).get('performance', 100)
         if performance < 30:
             return True
-        
-        # Very poor accessibility 
+
+        # Very poor accessibility
         accessibility = pagespeed_data.get('scores', {}).get('accessibility', 100)
         if accessibility < 50:
             return True
-        
+
         # Terrible carbon footprint (bottom 10%)
         carbon_percentile = carbon_data.get('percentile', 100)
         if carbon_percentile < 10:
             return True
-        
+
         return False

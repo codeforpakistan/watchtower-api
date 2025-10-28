@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment files
+.env.local
+.env.*.local
+*.log
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+!README.md
+docs/
+CLAUDE.md
+CARBON_FOOTPRINT_FIX.md
+QUICKSTART.md
+RATE_LIMITING.md
+TEST_RESULTS.md
+
+# Tests
+tests/
+test_*.py
+*_test.py
+scripts/test_*.py
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Frontend
+watchtower-web/
+sites
+
+# Backup files
+*.backup
+*.bak
+app/api/endpoints/scan.py.backup
+
+# Poetry (we copy these explicitly)
+poetry.toml

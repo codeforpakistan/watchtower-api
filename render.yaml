@@ -1,0 +1,45 @@
+services:
+  # Watchtower API Backend
+  - type: web
+    name: watchtower-api
+    env: docker
+    plan: starter  # Change to 'free' for free tier, or 'starter' for paid
+    region: oregon  # Change to your preferred region
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+
+    # Environment variables
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+
+      - key: SUPABASE_URL
+        sync: false  # Set manually in Render dashboard or use sync: true with value
+
+      - key: SUPABASE_KEY
+        sync: false  # Set manually in Render dashboard (should be secret)
+
+      - key: GOOGLE_PAGESPEED_API_KEY
+        sync: false  # Set manually in Render dashboard (should be secret)
+
+      - key: API_V1_STR
+        value: /api/v1
+
+      - key: MAX_CONCURRENT_SCANS
+        value: 1
+
+      - key: PORT
+        value: 8000
+
+    # Health check endpoint
+    healthCheckPath: /health
+
+    # Auto-deploy settings
+    autoDeploy: true  # Auto-deploy on git push
+
+    # Build command (optional, Render will use Dockerfile by default)
+    # buildCommand: echo "Building with Dockerfile"
+
+    # Custom domain (optional)
+    # customDomains:
+    #   - watchtower-api.yourdomain.com

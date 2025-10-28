@@ -49,7 +49,7 @@ class SSLChecker:
             "ssl_configuration": ssl_config,
             "security_score": security_score,
             "recommendations": self._generate_recommendations(cert_info, ssl_config, https_redirect),
-            "shame_worthy": self._is_shame_worthy(cert_info, ssl_config, https_redirect)
+            "needs_improvement": self._needs_improvement(cert_info, ssl_config, https_redirect)
         }
     
     async def _check_https_redirect(self, url: str) -> Dict[str, Any]:
@@ -287,26 +287,26 @@ class SSLChecker:
             
         return recommendations
     
-    def _is_shame_worthy(self, cert_info: Dict, ssl_config: Dict, https_info: Dict) -> Dict[str, Any]:
-        """Determine if site deserves to be publicly shamed for poor security"""
-        shame_reasons = []
+    def _needs_improvement(self, cert_info: Dict, ssl_config: Dict, https_info: Dict) -> Dict[str, Any]:
+        """Determine if site needs security improvements"""
+        improvement_reasons = []
         severity = "none"
-        
+
         if cert_info["expired"]:
-            shame_reasons.append("Expired SSL certificate")
+            improvement_reasons.append("Expired SSL certificate")
             severity = "critical"
         elif not https_info["enforced"]:
-            shame_reasons.append("No HTTPS enforcement")
+            improvement_reasons.append("No HTTPS enforcement")
             severity = "high" if severity != "critical" else severity
         elif cert_info["self_signed"]:
-            shame_reasons.append("Self-signed certificate")
+            improvement_reasons.append("Self-signed certificate")
             severity = "medium" if severity not in ["critical", "high"] else severity
         elif ssl_config["vulnerable_protocols"]:
-            shame_reasons.append(f"Supports vulnerable protocols: {', '.join(ssl_config['vulnerable_protocols'])}")
+            improvement_reasons.append(f"Supports vulnerable protocols: {', '.join(ssl_config['vulnerable_protocols'])}")
             severity = "medium" if severity not in ["critical", "high"] else severity
-            
+
         return {
-            "worthy": len(shame_reasons) > 0,
+            "needs_improvement": len(improvement_reasons) > 0,
             "severity": severity,
-            "reasons": shame_reasons
+            "reasons": improvement_reasons
         }

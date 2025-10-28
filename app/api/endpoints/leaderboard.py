@@ -45,28 +45,28 @@ async def get_leaderboard(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch leaderboard: {str(e)}")
 
-@router.get("/shame-wall")
-async def get_shame_wall(
+@router.get("/needs-improvement")
+async def get_needs_improvement(
     severity: Optional[str] = Query(None, description="Filter by severity (critical, high, medium)"),
     limit: int = Query(default=50, ge=1, le=100, description="Number of results")
 ):
-    """Get the shame wall - websites with poor performance/security"""
+    """Get websites that need improvement - sites with poor performance/security"""
     try:
-        shame_data = await db_service.get_shame_wall(severity=severity)
-        
+        needs_improvement_data = await db_service.get_needs_improvement(severity=severity)
+
         # Limit results
-        if limit and len(shame_data) > limit:
-            shame_data = shame_data[:limit]
-        
+        if limit and len(needs_improvement_data) > limit:
+            needs_improvement_data = needs_improvement_data[:limit]
+
         return {
-            "shame_wall": shame_data,
-            "total_count": len(shame_data),
+            "needs_improvement": needs_improvement_data,
+            "total_count": len(needs_improvement_data),
             "severity_filter": severity,
             "updated_at": datetime.utcnow().isoformat(),
             "description": "Government websites that need immediate attention for security, performance, or accessibility issues"
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch shame wall: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch needs improvement sites: {str(e)}")
 
 @router.get("/statistics")
 async def get_statistics():
